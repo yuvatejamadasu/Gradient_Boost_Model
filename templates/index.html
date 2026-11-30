@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gradient Boosting | Iris Intelligence</title>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
+<style>
+
+/* =====================================================
+   GLOBAL DESIGN SYSTEM
+===================================================== */
+
+:root {
+
+    --forest: #153C32;
+
+    --forest-light: #205848;
+
+    --green: #168568;
+
+    --green-soft: #E7F4EE;
+
+    --gold: #C99A47;
+
+    --ivory: #F7F8F3;
+
+    --white: #FFFFFF;
+
+    --dark: #202C28;
+
+    --muted: #7D8982;
+
+    --border: #E8ECE7;
+
+}
+
+
+* {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+
+body {
+
+    background: var(--ivory);
+
+    color: var(--dark);
+
+    font-family: 'DM Sans', sans-serif;
+
+}
+
+
+button,
+input {
+
+    font-family: inherit;
+
+}
+
+
+button {
+
+    cursor: pointer;
+
+}
+
+
+a {
+
+    text-decoration: none;
+
+    color: inherit;
+
+}
+
+
+.layout {
+
+    display: flex;
+
+    min-height: 100vh;
+
+}
+
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.sidebar {
+
+    width: 255px;
+
+    min-height: 100vh;
+
+    background: var(--forest);
+
+    color: white;
+
+    padding: 30px 20px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+}
+
+
+.brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    padding: 5px 5px 35px;
+
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+
+}
+
+
+.brand-icon {
+
+    width: 45px;
+
+    height: 45px;
+
+    background: var(--gold);
+
+    color: var(--forest);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 13px;
+
+    font-size: 25px;
+
+}
+
+
+.brand h2 {
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: 15px;
+
+    letter-spacing: 1px;
+
+}
+
+
+.brand p {
+
+    color: #A9C1B6;
+
+    font-size: 10px;
+
+    margin-top: 4px;
+
+}
+
+
+.nav-heading {
+
+    color: #91B0A3;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+
+    margin: 32px 10px 15px;
+
+}
+
+
+.nav-item {
+
+    padding: 14px 13px;
+
+    border-radius: 10px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    color: #D1E1D9;
+
+    font-size: 12px;
+
+    margin-bottom: 7px;
+
+}
+
+
+.nav-item.active {
+
+    background: #28664F;
+
+    color: white;
+
+    border-left: 3px solid var(--gold);
+
+}
+
+
+.nav-item span {
+
+    font-size: 17px;
+
+}
+
+
+.sidebar-bottom {
+
+    margin-top: auto;
+
+}
+
+
+.algorithm-box {
+
+    background: rgba(255,255,255,0.08);
+
+    border: 1px solid rgba(255,255,255,0.12);
+
+    border-radius: 13px;
+
+    padding: 18px;
+
+}
+
+
+.algorithm-box .small-label {
+
+    color: #A9C1B6;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.4px;
+
+    margin-bottom: 12px;
+
+}
+
+
+.algorithm-box h3 {
+
+    color: #F3D18F;
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+}
+
+
+.algorithm-box p {
+
+    color: #C2D4CC;
+
+    font-size: 10px;
+
+    margin-top: 10px;
+
+    line-height: 1.7;
+
+}
+
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+
+.main {
+
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 30px 38px;
+
+}
+
+
+/* =====================================================
+   TOP HEADER
+===================================================== */
+
+.topbar {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding-bottom: 25px;
+
+    border-bottom: 1px solid var(--border);
+
+}
+
+
+.breadcrumb {
+
+    font-size: 11px;
+
+    color: var(--muted);
+
+}
+
+
+.breadcrumb strong {
+
+    color: var(--forest);
+
+}
+
+
+.topbar-right {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+}
+
+
+.live-status {
+
+    background: var(--green-soft);
+
+    color: var(--green);
+
+    padding: 10px 15px;
+
+    border-radius: 30px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+}
+
+
+.live-status span {
+
+    display: inline-block;
+
+    width: 7px;
+
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--green);
+
+    margin-right: 7px;
+
+}
+
+
+.date-label {
+
+    font-size: 11px;
+
+    color: var(--muted);
+
+}
+
+
+/* =====================================================
+   HERO SECTION
+===================================================== */
+
+.hero {
+
+    margin: 35px 0 28px;
+
+    background: var(--forest);
+
+    border-radius: 18px;
+
+    padding: 38px 40px;
+
+    color: white;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    position: relative;
+
+    overflow: hidden;
+
+}
+
+
+.hero::after {
+
+    content: "✿";
+
+    position: absolute;
+
+    right: 65px;
+
+    top: -65px;
+
+    font-size: 250px;
+
+    color: rgba(255,255,255,0.035);
+
+}
+
+
+.hero-content {
+
+    position: relative;
+
+    z-index: 1;
+
+}
+
+
+.hero-label {
+
+    color: #F3D18F;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 17px;
+
+}
+
+
+.hero h1 {
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: clamp(25px, 3vw, 38px);
+
+    line-height: 1.3;
+
+    max-width: 650px;
+
+    margin-bottom: 15px;
+
+}
+
+
+.hero h1 strong {
+
+    color: #F3D18F;
+
+}
+
+
+.hero p {
+
+    color: #C4D9CF;
+
+    font-size: 12px;
+
+    line-height: 1.9;
+
+    max-width: 600px;
+
+}
+
+
+.hero-badge {
+
+    position: relative;
+
+    z-index: 1;
+
+    min-width: 145px;
+
+    text-align: center;
+
+    border: 1px solid rgba(243,209,143,0.45);
+
+    background: rgba(255,255,255,0.07);
+
+    padding: 22px;
+
+    border-radius: 15px;
+
+}
+
+
+.hero-badge h2 {
+
+    color: #F3D18F;
+
+    font-size: 32px;
+
+    font-family: 'Manrope', sans-serif;
+
+}
+
+
+.hero-badge p {
+
+    font-size: 10px;
+
+    margin-top: 5px;
+
+}
+
+
+/* =====================================================
+   SECTION HEADINGS
+===================================================== */
+
+.section-heading {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin: 32px 0 18px;
+
+}
+
+
+.section-heading h2 {
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: 19px;
+
+    color: var(--forest);
+
+}
+
+
+.section-heading p {
+
+    font-size: 11px;
+
+    color: var(--muted);
+
+    margin-top: 5px;
+
+}
+
+
+.section-label {
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    color: var(--green);
+
+    background: var(--green-soft);
+
+    padding: 9px 13px;
+
+    border-radius: 20px;
+
+}
+
+
+/* =====================================================
+   MODEL METRICS
+===================================================== */
+
+.metrics {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 15px;
+
+}
+
+
+.metric-card {
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 13px;
+
+    padding: 19px;
+
+}
+
+
+.metric-label {
+
+    font-size: 10px;
+
+    color: var(--muted);
+
+    font-weight: 700;
+
+    margin-bottom: 12px;
+
+}
+
+
+.metric-value {
+
+    font-family: 'Manrope', sans-serif;
+
+    color: var(--forest);
+
+    font-size: 21px;
+
+    font-weight: 800;
+
+}
+
+
+.metric-description {
+
+    font-size: 10px;
+
+    color: var(--green);
+
+    margin-top: 7px;
+
+}
+
+
+/* =====================================================
+   WORKSPACE
+===================================================== */
+
+.workspace {
+
+    display: grid;
+
+    grid-template-columns: 1.1fr 0.9fr;
+
+    gap: 20px;
+
+    align-items: start;
+
+}
+
+
+.card {
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 15px;
+
+    padding: 25px;
+
+}
+
+
+.card-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    margin-bottom: 25px;
+
+}
+
+
+.card-header h3 {
+
+    color: var(--forest);
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: 16px;
+
+}
+
+
+.card-header p {
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    margin-top: 7px;
+
+}
+
+
+.card-number {
+
+    background: var(--green-soft);
+
+    color: var(--green);
+
+    padding: 9px 12px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    border-radius: 8px;
+
+}
+
+
+/* =====================================================
+   INPUT FORM
+===================================================== */
+
+.input-grid {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 20px 15px;
+
+}
+
+
+.field label {
+
+    display: block;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    color: var(--dark);
+
+    margin-bottom: 9px;
+
+}
+
+
+.field input {
+
+    width: 100%;
+
+    height: 47px;
+
+    border: 1px solid #DDE5DE;
+
+    background: #FAFBF9;
+
+    border-radius: 9px;
+
+    padding: 0 13px;
+
+    font-size: 13px;
+
+    color: var(--forest);
+
+    outline: none;
+
+    transition: 0.25s;
+
+}
+
+
+.field input:focus {
+
+    border-color: var(--green);
+
+    background: white;
+
+    box-shadow: 0 0 0 3px rgba(22,133,104,0.09);
+
+}
+
+
+.field small {
+
+    color: var(--muted);
+
+    display: block;
+
+    font-size: 9px;
+
+    margin-top: 7px;
+
+}
+
+
+.form-actions {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-top: 27px;
+
+}
+
+
+.predict-button {
+
+    flex: 1;
+
+    background: var(--forest);
+
+    color: white;
+
+    border-radius: 9px;
+
+    height: 47px;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    transition: 0.25s;
+
+}
+
+
+.predict-button:hover {
+
+    background: var(--green);
+
+    transform: translateY(-2px);
+
+}
+
+
+.random-button {
+
+    background: #F1F4EC;
+
+    color: var(--forest);
+
+    border-radius: 9px;
+
+    padding: 0 17px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+}
+
+
+.random-button:hover {
+
+    background: #E4EDDF;
+
+}
+
+
+/* =====================================================
+   ERROR
+===================================================== */
+
+.error-box {
+
+    background: #FFF0EF;
+
+    border: 1px solid #F3CECA;
+
+    color: #B74B42;
+
+    padding: 13px;
+
+    border-radius: 9px;
+
+    font-size: 11px;
+
+    margin-bottom: 20px;
+
+}
+
+
+/* =====================================================
+   RESULT AREA
+===================================================== */
+
+.result-empty {
+
+    min-height: 245px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    background: #F8FAF6;
+
+    border: 1px dashed #C9D8CC;
+
+    border-radius: 12px;
+
+    padding: 25px;
+
+}
+
+
+.result-empty .icon {
+
+    font-size: 45px;
+
+    margin-bottom: 15px;
+
+    color: var(--green);
+
+}
+
+
+.result-empty h3 {
+
+    color: var(--forest);
+
+    font-size: 16px;
+
+    margin-bottom: 9px;
+
+}
+
+
+.result-empty p {
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+    line-height: 1.8;
+
+    max-width: 280px;
+
+}
+
+
+.result-success {
+
+    background: #F0F8F2;
+
+    border: 1px solid #CDE5D3;
+
+    border-radius: 13px;
+
+    padding: 23px;
+
+}
+
+
+.result-success .result-label {
+
+    color: var(--green);
+
+    font-size: 9px;
+
+    letter-spacing: 1.4px;
+
+    font-weight: 800;
+
+    margin-bottom: 17px;
+
+}
+
+
+.result-main {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 17px;
+
+}
+
+
+.result-icon {
+
+    width: 62px;
+
+    height: 62px;
+
+    background: white;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 13px;
+
+    font-size: 35px;
+
+}
+
+
+.result-main h2 {
+
+    font-family: 'Manrope', sans-serif;
+
+    color: var(--forest);
+
+    font-size: 20px;
+
+}
+
+
+.result-main p {
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    margin-top: 6px;
+
+}
+
+
+.result-description {
+
+    border-top: 1px solid #DCE9DD;
+
+    margin-top: 20px;
+
+    padding-top: 15px;
+
+    color: #64746A;
+
+    font-size: 11px;
+
+    line-height: 1.8;
+
+}
+
+
+/* =====================================================
+   PROBABILITY
+===================================================== */
+
+.probability-section {
+
+    margin-top: 25px;
+
+}
+
+
+.probability-section h4 {
+
+    font-size: 12px;
+
+    color: var(--forest);
+
+    margin-bottom: 20px;
+
+}
+
+
+.probability-item {
+
+    margin-bottom: 18px;
+
+}
+
+
+.probability-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    margin-bottom: 9px;
+
+}
+
+
+.probability-top span:last-child {
+
+    color: var(--green);
+
+}
+
+
+.bar-background {
+
+    height: 8px;
+
+    background: #EDF0EC;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+}
+
+
+.bar-fill {
+
+    height: 100%;
+
+    border-radius: 20px;
+
+    transition: width 0.8s ease;
+
+}
+
+
+.setosa {
+
+    background: #168568;
+
+}
+
+
+.versicolor {
+
+    background: #9870C9;
+
+}
+
+
+.virginica {
+
+    background: #C99A47;
+
+}
+
+
+/* =====================================================
+   ALGORITHM ARCHITECTURE
+===================================================== */
+
+.architecture {
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 15px;
+
+    padding: 27px;
+
+    margin-top: 25px;
+
+}
+
+
+.architecture-title {
+
+    margin-bottom: 23px;
+
+}
+
+
+.architecture-title h2 {
+
+    font-family: 'Manrope', sans-serif;
+
+    color: var(--forest);
+
+    font-size: 17px;
+
+}
+
+
+.architecture-title p {
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+    margin-top: 7px;
+
+}
+
+
+.pipeline {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 12px;
+
+}
+
+
+.pipeline-step {
+
+    border: 1px solid var(--border);
+
+    background: #FAFBF8;
+
+    padding: 19px;
+
+    border-radius: 11px;
+
+}
+
+
+.pipeline-step .step {
+
+    color: var(--gold);
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    margin-bottom: 13px;
+
+}
+
+
+.pipeline-step h4 {
+
+    color: var(--forest);
+
+    font-size: 12px;
+
+    margin-bottom: 9px;
+
+}
+
+
+.pipeline-step p {
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    line-height: 1.8;
+
+}
+
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+.history {
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 15px;
+
+    padding: 25px;
+
+    margin-top: 25px;
+
+}
+
+
+.history-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+
+}
+
+
+.history-header h3 {
+
+    color: var(--forest);
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: 15px;
+
+}
+
+
+.clear-button {
+
+    color: var(--green);
+
+    background: transparent;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+}
+
+
+.history-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    border-bottom: 1px solid var(--border);
+
+    padding: 13px 0;
+
+    font-size: 11px;
+
+}
+
+
+.history-row:last-child {
+
+    border: none;
+
+}
+
+
+.history-row strong {
+
+    color: var(--forest);
+
+}
+
+
+.history-row span {
+
+    color: var(--muted);
+
+}
+
+
+/* =====================================================
+   DEVELOPER IDENTITY
+===================================================== */
+
+.developer-section {
+
+    margin-top: 35px;
+
+    background: linear-gradient(
+
+        115deg,
+
+        #153C32,
+
+        #205848
+
+    );
+
+    border-radius: 17px;
+
+    padding: 30px 35px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    color: white;
+
+    gap: 20px;
+
+}
+
+
+.developer-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+}
+
+
+.developer-avatar {
+
+    width: 68px;
+
+    height: 68px;
+
+    background: #F3D18F;
+
+    color: var(--forest);
+
+    border-radius: 16px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: 22px;
+
+    font-weight: 800;
+
+}
+
+
+.developer-label {
+
+    color: #B8D0C3;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 9px;
+
+}
+
+
+.developer-name {
+
+    color: #F3D18F;
+
+    font-family: 'Manrope', sans-serif;
+
+    font-size: 25px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.5px;
+
+}
+
+
+.developer-role {
+
+    color: #D0E1D7;
+
+    font-size: 10px;
+
+    margin-top: 8px;
+
+}
+
+
+.developer-tag {
+
+    border: 1px solid rgba(243,209,143,0.5);
+
+    color: #F3D18F;
+
+    padding: 13px 17px;
+
+    border-radius: 9px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer {
+
+    text-align: center;
+
+    padding: 25px 0 10px;
+
+}
+
+
+footer p {
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    line-height: 2;
+
+}
+
+
+footer strong {
+
+    color: var(--forest);
+
+}
+
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media(max-width: 1100px) {
+
+    .sidebar {
+
+        width: 215px;
+
+    }
+
+    .main {
+
+        padding: 25px;
+
+    }
+
+    .metrics {
+
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+}
+
+
+@media(max-width: 850px) {
+
+    .sidebar {
+
+        display: none;
+
+    }
+
+    .workspace {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .hero-badge {
+
+        display: none;
+
+    }
+
+}
+
+
+@media(max-width: 600px) {
+
+    .main {
+
+        padding: 17px;
+
+    }
+
+    .hero {
+
+        padding: 25px;
+
+    }
+
+    .metrics {
+
+        grid-template-columns: 1fr 1fr;
+
+    }
+
+    .input-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .pipeline {
+
+        grid-template-columns: 1fr 1fr;
+
+    }
+
+    .developer-section {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+    .developer-name {
+
+        font-size: 19px;
+
+    }
+
+    .developer-tag {
+
+        width: 100%;
+
+        text-align: center;
+
+    }
+
+    .date-label {
+
+        display: none;
+
+    }
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="layout">
+
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+<aside class="sidebar">
+
+
+    <div class="brand">
+
+        <div class="brand-icon">
+
+            ✿
+
+        </div>
+
+
+        <div>
+
+            <h2>IRIS INTELLIGENCE</h2>
+
+            <p>ML CLASSIFICATION PLATFORM</p>
+
+        </div>
+
+    </div>
+
+
+
+    <p class="nav-heading">
+
+        WORKSPACE
+
+    </p>
+
+
+
+    <a href="#dashboard" class="nav-item active">
+
+        <span>▦</span>
+
+        Dashboard
+
+    </a>
+
+
+
+    <a href="#prediction" class="nav-item">
+
+        <span>✿</span>
+
+        Flower Prediction
+
+    </a>
+
+
+
+    <a href="#architecture" class="nav-item">
+
+        <span>◈</span>
+
+        Model Architecture
+
+    </a>
+
+
+
+    <a href="#history" class="nav-item">
+
+        <span>◷</span>
+
+        Prediction History
+
+    </a>
+
+
+
+    <div class="sidebar-bottom">
+
+
+        <div class="algorithm-box">
+
+
+            <p class="small-label">
+
+                POWERED BY
+
+            </p>
+
+
+            <h3>
+
+                GRADIENT<br>
+
+                BOOSTING<br>
+
+                CLASSIFIER
+
+            </h3>
+
+
+            <p>
+
+                Sequential ensemble learning using
+                decision tree base learners.
+
+            </p>
+
+
+        </div>
+
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =====================================================
+     MAIN CONTENT
+===================================================== -->
+
+<main class="main" id="dashboard">
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+
+        <div class="breadcrumb">
+
+            Workspace / <strong>Dashboard</strong>
+
+        </div>
+
+
+
+        <div class="topbar-right">
+
+
+            <div class="live-status">
+
+                <span></span>
+
+                MODEL OPERATIONAL
+
+            </div>
+
+
+            <div class="date-label">
+
+                IRIS CLASSIFICATION SYSTEM
+
+            </div>
+
+
+        </div>
+
+
+    </header>
+
+
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+
+        <div class="hero-content">
+
+
+            <div class="hero-label">
+
+                MACHINE LEARNING • ENSEMBLE INTELLIGENCE
+
+            </div>
+
+
+            <h1>
+
+                Intelligent Flower Classification
+
+                <br>
+
+                Powered by
+
+                <strong>Gradient Boosting.</strong>
+
+            </h1>
+
+
+            <p>
+
+                Analyze botanical measurements and identify
+                Iris flower species using a sequential
+                decision-tree-based ensemble learning model.
+
+            </p>
+
+
+        </div>
+
+
+
+        <div class="hero-badge">
+
+
+            <h2>
+
+                GB
+
+            </h2>
+
+
+            <p>
+
+                GRADIENT BOOSTING
+
+            </p>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- MODEL METRICS -->
+
+    <div class="section-heading">
+
+
+        <div>
+
+            <h2>Model Overview</h2>
+
+            <p>Live information from the trained model.</p>
+
+        </div>
+
+
+        <span class="section-label">
+
+            MODEL CONFIGURATION
+
+        </span>
+
+
+    </div>
+
+
+
+    <section class="metrics">
+
+
+        <div class="metric-card">
+
+            <p class="metric-label">
+
+                ALGORITHM
+
+            </p>
+
+
+            <h3 class="metric-value"
+                style="font-size:15px; color:#168568;">
+
+                Gradient Boosting
+
+            </h3>
+
+
+            <p class="metric-description">
+
+                Ensemble classifier
+
+            </p>
+
+        </div>
+
+
+
+        <div class="metric-card">
+
+            <p class="metric-label">
+
+                ESTIMATORS
+
+            </p>
+
+
+            <h3 class="metric-value">
+
+                {{ model_information.estimators }}
+
+            </h3>
+
+
+            <p class="metric-description">
+
+                Boosting stages
+
+            </p>
+
+        </div>
+
+
+
+        <div class="metric-card">
+
+            <p class="metric-label">
+
+                INPUT FEATURES
+
+            </p>
+
+
+            <h3 class="metric-value">
+
+                {{ model_information.features }}
+
+            </h3>
+
+
+            <p class="metric-description">
+
+                Botanical measurements
+
+            </p>
+
+        </div>
+
+
+
+        <div class="metric-card">
+
+            <p class="metric-label">
+
+                FLOWER CLASSES
+
+            </p>
+
+
+            <h3 class="metric-value">
+
+                {{ model_information.classes }}
+
+            </h3>
+
+
+            <p class="metric-description">
+
+                Iris species
+
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- PREDICTION WORKSPACE -->
+
+    <section id="prediction">
+
+
+        <div class="section-heading">
+
+
+            <div>
+
+                <h2>Prediction Workspace</h2>
+
+                <p>Configure input parameters and analyze results.</p>
+
+            </div>
+
+
+            <span class="section-label">
+
+                CLASSIFICATION ENGINE
+
+            </span>
+
+
+        </div>
+
+
+
+        <div class="workspace">
+
+
+            <!-- INPUT CARD -->
+
+            <div class="card">
+
+
+                <div class="card-header">
+
+
+                    <div>
+
+                        <h3>Flower Parameters</h3>
+
+                        <p>Enter the four measurements in centimeters.</p>
+
+                    </div>
+
+
+                    <span class="card-number">
+
+                        INPUT 01
+
+                    </span>
+
+
+                </div>
+
+
+
+                {% if error %}
+
+                <div class="error-box">
+
+                    ⚠ {{ error }}
+
+                </div>
+
+                {% endif %}
+
+
+
+                <form method="POST" action="{{ url_for('index') }}">
+
+
+                    <div class="input-grid">
+
+
+                        {% for feature in features %}
+
+
+                        <div class="field">
+
+
+                            <label for="{{ feature }}">
+
+                                {{ get_feature_label(feature) }} (cm)
+
+                            </label>
+
+
+                            <input
+
+                                type="number"
+
+                                step="any"
+
+                                min="0.01"
+
+                                id="{{ feature }}"
+
+                                name="{{ feature }}"
+
+                                placeholder="Enter measurement"
+
+                                value="{{ input_values.get(feature, '') }}"
+
+                                required
+
+                            >
+
+
+                            <small>
+
+                                Measurement in centimeters.
+
+                            </small>
+
+
+                        </div>
+
+
+                        {% endfor %}
+
+
+                    </div>
+
+
+
+                    <div class="form-actions">
+
+
+                        <button
+
+                            type="submit"
+
+                            class="predict-button"
+
+                        >
+
+                            ✦ ANALYZE & PREDICT
+
+                        </button>
+
+
+
+                        <button
+
+                            type="button"
+
+                            class="random-button"
+
+                            onclick="generateRandom()"
+
+                        >
+
+                            RANDOM DATA
+
+                        </button>
+
+
+                    </div>
+
+
+                </form>
+
+
+            </div>
+
+
+
+            <!-- RESULT CARD -->
+
+            <div class="card">
+
+
+                <div class="card-header">
+
+
+                    <div>
+
+                        <h3>Classification Results</h3>
+
+                        <p>AI-powered species identification.</p>
+
+                    </div>
+
+
+                    <span class="card-number">
+
+                        OUTPUT 02
+
+                    </span>
+
+
+                </div>
+
+
+
+                {% if prediction %}
+
+
+
+                <div class="result-success">
+
+
+                    <p class="result-label">
+
+                        PREDICTED SPECIES
+
+                    </p>
+
+
+
+                    <div class="result-main">
+
+
+                        <div class="result-icon">
+
+                            {{ prediction.symbol }}
+
+                        </div>
+
+
+
+                        <div>
+
+                            <h2>
+
+                                {{ prediction.name }}
+
+                            </h2>
+
+
+                            <p>
+
+                                Classification successful
+
+                            </p>
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <p class="result-description">
+
+                        {{ prediction.description }}
+
+                    </p>
+
+
+                </div>
+
+
+
+                <!-- PROBABILITY -->
+
+                <div class="probability-section">
+
+
+                    <h4>
+
+                        Class Probability Distribution
+
+                    </h4>
+
+
+
+                    {% for item in probabilities %}
+
+
+                    <div class="probability-item">
+
+
+                        <div class="probability-top">
+
+
+                            <span>
+
+                                {{ item.name }}
+
+                            </span>
+
+
+                            <span>
+
+                                {{ item.percentage }}%
+
+                            </span>
+
+
+                        </div>
+
+
+
+                        <div class="bar-background">
+
+
+                            {% set color_class =
+
+                                'setosa' if 'Setosa' in item.name
+
+                                else 'versicolor' if 'Versicolor' in item.name
+
+                                else 'virginica'
+
+                            %}
+
+
+
+                            <div
+
+                                class="bar-fill {{ color_class }}"
+
+                                style="width: {{ item.percentage }}%;"
+
+                            >
+
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+
+
+                {% else %}
+
+
+
+                <div class="result-empty">
+
+
+                    <div class="icon">
+
+                        ✿
+
+                    </div>
+
+
+                    <h3>
+
+                        Awaiting Analysis
+
+                    </h3>
+
+
+                    <p>
+
+                        Submit the botanical measurements
+                        to generate your Iris classification
+                        and probability distribution.
+
+                    </p>
+
+
+                </div>
+
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- MODEL ARCHITECTURE -->
+
+    <section id="architecture">
+
+
+        <div class="section-heading">
+
+
+            <div>
+
+                <h2>Algorithm Architecture</h2>
+
+                <p>How the Gradient Boosting Classifier makes predictions.</p>
+
+            </div>
+
+
+            <span class="section-label">
+
+                LEARNING PIPELINE
+
+            </span>
+
+
+        </div>
+
+
+
+        <div class="architecture">
+
+
+            <div class="architecture-title">
+
+
+                <h2>
+
+                    GRADIENT BOOSTING CLASSIFIER
+
+                </h2>
+
+
+                <p>
+
+                    A sequential ensemble learning architecture
+                    using multiple decision trees.
+
+                </p>
+
+
+            </div>
+
+
+
+            <div class="pipeline">
+
+
+                <div class="pipeline-step">
+
+
+                    <p class="step">
+
+                        STAGE 01
+
+                    </p>
+
+
+                    <h4>Initial Model</h4>
+
+
+                    <p>
+
+                        Establishes the initial
+                        prediction from training data.
+
+                    </p>
+
+
+                </div>
+
+
+
+                <div class="pipeline-step">
+
+
+                    <p class="step">
+
+                        STAGE 02
+
+                    </p>
+
+
+                    <h4>Gradient Calculation</h4>
+
+
+                    <p>
+
+                        Calculates negative gradients
+                        of the loss function.
+
+                    </p>
+
+
+                </div>
+
+
+
+                <div class="pipeline-step">
+
+
+                    <p class="step">
+
+                        STAGE 03
+
+                    </p>
+
+
+                    <h4>Decision Trees</h4>
+
+
+                    <p>
+
+                        Sequential trees learn
+                        patterns in the remaining errors.
+
+                    </p>
+
+
+                </div>
+
+
+
+                <div class="pipeline-step">
+
+
+                    <p class="step">
+
+                        STAGE 04
+
+                    </p>
+
+
+                    <h4>Final Classification</h4>
+
+
+                    <p>
+
+                        Combines the boosting stages
+                        to produce the final prediction.
+
+                    </p>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- PREDICTION HISTORY -->
+
+    <section id="history">
+
+
+        <div class="section-heading">
+
+
+            <div>
+
+                <h2>Recent Predictions</h2>
+
+                <p>Your latest classification activities.</p>
+
+            </div>
+
+
+            <span class="section-label">
+
+                ACTIVITY
+
+            </span>
+
+
+        </div>
+
+
+
+        <div class="history">
+
+
+            <div class="history-header">
+
+
+                <h3>Prediction History</h3>
+
+
+
+                <form method="POST" action="{{ url_for('clear_history') }}">
+
+
+                    <button class="clear-button" type="submit">
+
+                        CLEAR HISTORY
+
+                    </button>
+
+
+                </form>
+
+
+            </div>
+
+
+
+            {% if history %}
+
+
+                {% for item in history %}
+
+
+                <div class="history-row">
+
+
+                    <strong>
+
+                        ✿ {{ item.name }}
+
+                    </strong>
+
+
+                    <span>
+
+                        {{ item.time }}
+
+                    </span>
+
+
+                </div>
+
+
+                {% endfor %}
+
+
+            {% else %}
+
+
+                <p style="font-size:11px; color:#7D8982;">
+
+                    No prediction records available.
+
+                </p>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- DEVELOPER IDENTITY -->
+
+    <section class="developer-section">
+
+
+        <div class="developer-left">
+
+
+            <div class="developer-avatar">
+
+                MYT
+
+            </div>
+
+
+
+            <div>
+
+
+                <p class="developer-label">
+
+                    DESIGNED & DEVELOPED BY
+
+                </p>
+
+
+
+                <h2 class="developer-name">
+
+                    M. YUVA TEJA
+
+                </h2>
+
+
+
+                <p class="developer-role">
+
+                    Machine Learning Developer | Software Developer
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <div class="developer-tag">
+
+            PROJECT DEVELOPER
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+
+        <p>
+
+            Iris Intelligence Classification Platform
+
+            <br>
+
+            Powered by
+
+            <strong>
+
+                Gradient Boosting Classifier
+
+            </strong>
+
+            <br>
+
+            © 2026 All Rights Reserved.
+
+        </p>
+
+
+    </footer>
+
+
+</main>
+
+
+</div>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+<script>
+
+
+function generateRandom() {
+
+
+    const inputs = document.querySelectorAll(
+
+        'input[type="number"]'
+
+    );
+
+
+    const ranges = {
+
+        "sepallength": [4.3, 7.9],
+
+        "sepalwidth": [2.0, 4.4],
+
+        "petallength": [1.0, 6.9],
+
+        "petalwidth": [0.1, 2.5]
+
+    };
+
+
+    inputs.forEach(input => {
+
+
+        const name = input.name.toLowerCase().replace("_", "");
+
+
+        let range = [0.1, 8.0];
+
+
+        for (const key in ranges) {
+
+            if (name.toLowerCase().includes(key)) {
+
+                range = ranges[key];
+
+                break;
+
+            }
+
+        }
+
+
+        const value = (
+
+            Math.random() * (range[1] - range[0]) + range[0]
+
+        ).toFixed(1);
+
+
+        input.value = value;
+
+
+    });
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
